@@ -1,0 +1,70 @@
+RPE TRACKER - TO-DO LIST
+=======================
+Upload an SBD video -> YOLO tracks the bar -> bar speed (m/s) -> estimated RPE.
+Stack: React + TypeScript + Vite, model runs in the browser (onnxruntime-web).
+
+PHASE 0: PREPARE MODEL AND TEST VIDEOS
+[ ] Record/collect 3-6 side-view test videos (camera still, whole plate in frame)
+    - at least 1 squat, 1 bench, 1 deadlift
+    - ideally 1 light set (~RPE 6) and 1 heavy set (~RPE 9-10)
+[ ] Write down the RPE you actually felt for each video
+[x] Export yolo-bar-tracker/best.pt -> public/models/best.onnx
+[ ] Run best.pt on one video in Python, see which class detects the plate best
+    (classes: 0, Barbell, barbell, barbell_side; '0' is probably a leftover label)
+DONE WHEN: best.onnx exists and you know which class boxes the plate
+
+PHASE 1: BASIC UI SHELL
+[x] npm install onnxruntime-web
+[x] Video upload
+[x] Lift selector (Squat / Bench / Deadlift)
+[x] Video player with canvas overlay
+DONE WHEN: you can upload and play a video in the app
+
+PHASE 2: RUN THE MODEL IN THE BROWSER
+[x] Load best.onnx once at app start
+[x] Go through the video frame by frame, resize to 640x640, run model
+[x] Draw box, label, confidence on the canvas
+[x] Confidence slider + class filter for debugging
+DONE WHEN: a box follows the plate through the whole lift
+
+PHASE 3: BAR PATH TRACKING
+[x] Save box center (x, y) and time t for every frame
+[x] Smooth jitter (moving average)
+[x] Draw bar path line on the video
+DONE WHEN: you see a clean, smooth bar path
+
+PHASE 4: PIXELS TO METERS
+[x] Auto: meters per pixel = 0.45 m / plate box height in pixels
+[x] Manual: click top and bottom of plate on the video
+DONE WHEN: range of motion looks realistic (squat ~0.5-0.7 m)
+
+PHASE 5: FIND REPS AND MEASURE SPEED
+[x] Detect each rep's bottom and top lockout
+[x] Mean concentric velocity = distance up / time up
+[x] Table of each rep's speed in m/s
+DONE WHEN: rep count matches the video, speeds are believable (0.2-1.0 m/s)
+
+PHASE 6: SPEED TO RPE
+[x] Use the LAST rep's speed, look up RPE + reps in reserve for the chosen lift
+[x] Speed chart per rep
+
+    RPE   RIR   Squat   Bench   Deadlift   (m/s)
+    10    0     0.30    0.17    0.18
+    9.5   0.5   0.34    0.21    0.22
+    9     1     0.38    0.25    0.26
+    8.5   1.5   0.43    0.29    0.31
+    8     2     0.47    0.33    0.35
+    7.5   2.5   0.52    0.37    0.40
+    7     3     0.56    0.42    0.45
+    6.5   3.5+  0.61    0.47    0.50
+
+DONE WHEN: app RPE is within +/-1 of the RPE you wrote down for each test video
+
+PHASE 7: POLISH (LATER)
+[x] Personal speed profile (user enters own 1RM speed)
+[x] Move model work to a Web Worker so the UI doesn't freeze
+[x] Save past sets in localStorage
+[x] Prepare vercel.json for static WASM + ONNX hosting
+[ ] Deploy to Vercel (run `npx vercel` or connect GitHub repo to Vercel)
+
+NEXT STEP: Upload your real SBD clips to compare App RPE vs Felt RPE, then run `npx vercel` when ready to publish online!
